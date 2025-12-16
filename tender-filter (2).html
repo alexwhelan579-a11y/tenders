@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find a Tender - UK Government Procurement Filter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'DM Sans', system-ui, sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100">
+  <div id="app"></div>
+  
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <script type="text/babel">
+    const { useState, useMemo } = React;
+
+    const tenderData = [{"title": "Central Norfolk Reablement and Recovery Pathway: Non-weight bearing rehabilitation and bed based intermediate care", "link": "https://www.find-tender.service.gov.uk/Notice/083073-2025?origin=SearchResults&p=1", "organisation": "NHS Norfolk and Waveney Integrated Care Board", "orgType": "NHS / Healthcare", "sector": "Health & Social Care"}, {"title": "Installation of Vehicular Crossings and Pram Ramps  - RFQ", "link": "https://www.find-tender.service.gov.uk/Notice/083070-2025?origin=SearchResults&p=1", "organisation": "Sefton Council", "orgType": "Local Government", "sector": "Construction & Maintenance"}, {"title": "All Age CHC and Complex Care Digital End-to-End Patient Management System - NHS Humber and North Yorkshire ICB", "link": "https://www.find-tender.service.gov.uk/Notice/083064-2025?origin=SearchResults&p=1", "organisation": "NHS HUMBER AND NORTH YORKSHIRE INTEGRATED CARE BOARD", "orgType": "NHS / Healthcare", "sector": "Health & Social Care"}, {"title": "UK2 - Provision of a Computer Aided Dispatch System for SBA emergency services in Cyprus.", "link": "https://www.find-tender.service.gov.uk/Notice/083063-2025?origin=SearchResults&p=1", "organisation": "Ministry of Defence", "orgType": "Central Government", "sector": "IT & Digital"}, {"title": "Gasson's Lane Playground Installation", "link": "https://www.find-tender.service.gov.uk/Notice/083062-2025?origin=SearchResults&p=1", "organisation": "Somerton Town Council", "orgType": "Local Government", "sector": "Construction & Maintenance"}, {"title": "Public Toilet Cleaning", "link": "https://www.find-tender.service.gov.uk/Notice/083059-2025?origin=SearchResults&p=1", "organisation": "Buckinghamshire Council", "orgType": "Local Government", "sector": "Environment & Sustainability"}, {"title": "Business Lincolnshire Advisors", "link": "https://www.find-tender.service.gov.uk/Notice/083055-2025?origin=SearchResults&p=1", "organisation": "Lincolnshire County Council", "orgType": "Local Government", "sector": "Other"}, {"title": "AC Equipment and Cold rooms", "link": "https://www.find-tender.service.gov.uk/Notice/083054-2025?origin=SearchResults&p=1", "organisation": "University of Dundee", "orgType": "Education", "sector": "Equipment & Supplies"}, {"title": "Heat Network Consultancy Services Framework", "link": "https://www.find-tender.service.gov.uk/Notice/083051-2025?origin=SearchResults&p=1", "organisation": "Trafford Council", "orgType": "Local Government", "sector": "Professional Services"}, {"title": "(Dec 25) Transferring Care for 3 individuals with a Learning Disability and/or are autistic who display behaviours that challenge, including those with a mental health condition into Nixon Street-NHS Cheshire & Merseyside ICB", "link": "https://www.find-tender.service.gov.uk/Notice/083047-2025?origin=SearchResults&p=1", "organisation": "NHS Cheshire & Merseyside Integrated Care Board ICB", "orgType": "NHS / Healthcare", "sector": "Health & Social Care"}, {"title": "PRN25076", "link": "https://www.find-tender.service.gov.uk/Notice/083043-2025?origin=SearchResults&p=1", "organisation": "Choice Housing Ireland Limited", "orgType": "Housing", "sector": "Other"}, {"title": "Agenda for Change Job Evaluation IT Solution", "link": "https://www.find-tender.service.gov.uk/Notice/083042-2025?origin=SearchResults&p=1", "organisation": "NHS England", "orgType": "NHS / Healthcare", "sector": "IT & Digital"}, {"title": "E-Books, E-Book Collections and E-Textbooks - APUC", "link": "https://www.find-tender.service.gov.uk/Notice/083039-2025?origin=SearchResults&p=1", "organisation": "APUC Limited", "orgType": "Other", "sector": "Other"}, {"title": "CM2027 Employee Benefits Brokerage", "link": "https://www.find-tender.service.gov.uk/Notice/083038-2025?origin=SearchResults&p=1", "organisation": "YORKSHIRE WATER SERVICES LIMITED", "orgType": "Utilities", "sector": "Other"}, {"title": "Provision of Health and Social Care Community Equipment (GELS) - Pre - Market Engagement", "link": "https://www.find-tender.service.gov.uk/Notice/083037-2025?origin=SearchResults&p=1", "organisation": "Gloucestershire County Council", "orgType": "Local Government", "sector": "Health & Social Care"}, {"title": "Discharge to Assess and Admission Avoidance Bed-based Service.", "link": "https://www.find-tender.service.gov.uk/Notice/083035-2025?origin=SearchResults&p=1", "organisation": "Royal Borough of Greenwich", "orgType": "Local Government", "sector": "Other"}, {"title": "Corporate Plan (2026-2031) External Monitoring and Evaluation South Downs National Park Authority", "link": "https://www.find-tender.service.gov.uk/Notice/083033-2025?origin=SearchResults&p=1", "organisation": "South Downs National Park Authority", "orgType": "Local Government", "sector": "Other"}, {"title": "ID 6002309 - DAERA - CAFRE - Development of Self-Directed Learning Packages for Farmers", "link": "https://www.find-tender.service.gov.uk/Notice/083030-2025?origin=SearchResults&p=1", "organisation": "Department of Agriculture, Environment and Rural Affairs", "orgType": "Central Government", "sector": "Education & Training"}, {"title": "Lots Road Open Space", "link": "https://www.find-tender.service.gov.uk/Notice/083029-2025?origin=SearchResults&p=1", "organisation": "The Royal Borough of Kensington and Chelsea", "orgType": "Local Government", "sector": "Other"}, {"title": "Greensand Multi Academy Trust ~ Catering Tender", "link": "https://www.find-tender.service.gov.uk/Notice/083028-2025?origin=SearchResults&p=1", "organisation": "Greensand Multi Academy Trust", "orgType": "Education", "sector": "Environment & Sustainability"}, {"title": "TSM and Customer Feedback Surveying Services", "link": "https://www.find-tender.service.gov.uk/Notice/083027-2025?origin=SearchResults&p=2", "organisation": "Connexus Homes Limited", "orgType": "Housing", "sector": "Other"}, {"title": "Gas and Aerosol Recycling and Processing Services", "link": "https://www.find-tender.service.gov.uk/Notice/083026-2025?origin=SearchResults&p=2", "organisation": "Kent County Council", "orgType": "Local Government", "sector": "Environment & Sustainability"}, {"title": "Visit Newquay Website Design and Build", "link": "https://www.find-tender.service.gov.uk/Notice/083022-2025?origin=SearchResults&p=2", "organisation": "Newquay Town Council", "orgType": "Local Government", "sector": "IT & Digital"}, {"title": "344_26 Signs", "link": "https://www.find-tender.service.gov.uk/Notice/083019-2025?origin=SearchResults&p=2", "organisation": "Leicestershire County Council, trading as ESPO", "orgType": "Local Government", "sector": "Other"}, {"title": "Rural Bus Franchising Studies", "link": "https://www.find-tender.service.gov.uk/Notice/083016-2025?origin=SearchResults&p=2", "organisation": "York and North Yorkshire Combined Authority", "orgType": "Local Government", "sector": "Other"}, {"title": "TENDER FOR  UPGRADE WORKS AT OMAGH COMMUNITY HOUSE AND YOUTH SPORT OMAGH", "link": "https://www.find-tender.service.gov.uk/Notice/083014-2025?origin=SearchResults&p=2", "organisation": "Fermanagh and Omagh District Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Ustekinumab", "link": "https://www.find-tender.service.gov.uk/Notice/083013-2025?origin=SearchResults&p=2", "organisation": "NHS Wales Shared Services Partnership-Procurement Services (hosted by Velindre University NHS Trust)", "orgType": "NHS / Healthcare", "sector": "Other"}, {"title": "2025 - National Grid - Updated Request to Participate in tender establishing a Global Capability Centre for Engineering Services", "link": "https://www.find-tender.service.gov.uk/Notice/083012-2025?origin=SearchResults&p=2", "organisation": "NATIONAL GRID UK LIMITED", "orgType": "Utilities", "sector": "Other"}, {"title": "Framework Agreement for Demolition and Deconstruction of High-Rise and Low Rise Properties", "link": "https://www.find-tender.service.gov.uk/Notice/083009-2025?origin=SearchResults&p=2", "organisation": "North Lanarkshire Council", "orgType": "Local Government", "sector": "Construction & Maintenance"}, {"title": "East Coast Hydrogen Specialist Services Framework", "link": "https://www.find-tender.service.gov.uk/Notice/083006-2025?origin=SearchResults&p=2", "organisation": "NORTHERN GAS NETWORKS LIMITED", "orgType": "Utilities", "sector": "Other"}, {"title": "The Sale of Kerbside Mixed Container Glass", "link": "https://www.find-tender.service.gov.uk/Notice/083005-2025?origin=SearchResults&p=2", "organisation": "Blaenau Gwent County Borough Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Provision of Mobile Arts Space for New Forest District Council (NFDC) To be ready for use by Summer 2026", "link": "https://www.find-tender.service.gov.uk/Notice/083000-2025?origin=SearchResults&p=2", "organisation": "New Forest District Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Hyperbaric Oxygen Therapy (HBOT) Services for all ages - Midlands only", "link": "https://www.find-tender.service.gov.uk/Notice/082999-2025?origin=SearchResults&p=2", "organisation": "NHS England", "orgType": "NHS / Healthcare", "sector": "Other"}, {"title": "Healthy Communities Service in Croydon", "link": "https://www.find-tender.service.gov.uk/Notice/082998-2025?origin=SearchResults&p=2", "organisation": "NHS SOUTH WEST LONDON INTEGRATED CARE BOARD", "orgType": "NHS / Healthcare", "sector": "Health & Social Care"}, {"title": "National Gallery Research Centre Excavation and Structures", "link": "https://www.find-tender.service.gov.uk/Notice/082990-2025?origin=SearchResults&p=2", "organisation": "National Gallery", "orgType": "Other", "sector": "Professional Services"}, {"title": "Maintenance of Pendants, Theatre Light Systems, Examination Lamps, Theatre Sliding Doors and i-Suite Theatre", "link": "https://www.find-tender.service.gov.uk/Notice/082989-2025?origin=SearchResults&p=2", "organisation": "Belfast Health and Social Care Trust; Northern Health and Social Care Trust; South Eastern Health and Social Care Trust; Southern Health and Social Care Trust; Western Health and Social Care Trust", "orgType": "NHS / Healthcare", "sector": "Construction & Maintenance"}, {"title": "Street Cleansing Solution Preliminary Market Engagement", "link": "https://www.find-tender.service.gov.uk/Notice/082987-2025?origin=SearchResults&p=2", "organisation": "Birmingham City Council", "orgType": "Local Government", "sector": "Environment & Sustainability"}, {"title": "Man Safe Systems Expression of interest (EOI)", "link": "https://www.find-tender.service.gov.uk/Notice/082984-2025?origin=SearchResults&p=2", "organisation": "Westminster City Council", "orgType": "Local Government", "sector": "IT & Digital"}, {"title": "PURCH2704 University of Glasgow - Gilmorehill Low Carbon Heat", "link": "https://www.find-tender.service.gov.uk/Notice/082980-2025?origin=SearchResults&p=2", "organisation": "University of Glasgow", "orgType": "Education", "sector": "Environment & Sustainability"}, {"title": "NUN - Riversley Park Revival Nuneaton - Main Contractor Work for Park Redevelopment", "link": "https://www.find-tender.service.gov.uk/Notice/082979-2025?origin=SearchResults&p=2", "organisation": "Nuneaton and Bedworth Borough Council", "orgType": "Local Government", "sector": "Other"}, {"title": "SEND Mediation and Dispute Resolution Service", "link": "https://www.find-tender.service.gov.uk/Notice/082978-2025?origin=SearchResults&p=3", "organisation": "The Council of the City of Wakefield", "orgType": "Local Government", "sector": "Other"}, {"title": "Specialist Supported Living for People with Autism - Pre-Market Engagement", "link": "https://www.find-tender.service.gov.uk/Notice/082977-2025?origin=SearchResults&p=3", "organisation": "Barnsley Metropolitan Borough Council", "orgType": "Local Government", "sector": "Other"}, {"title": "The Supply of Signs, Cones and Barriers", "link": "https://www.find-tender.service.gov.uk/Notice/082972-2025?origin=SearchResults&p=3", "organisation": "Scottish Water", "orgType": "Utilities", "sector": "Other"}, {"title": "National Gallery Research Centre Fit Out", "link": "https://www.find-tender.service.gov.uk/Notice/082969-2025?origin=SearchResults&p=3", "organisation": "National Gallery", "orgType": "Other", "sector": "IT & Digital"}, {"title": "Human Resources Information System (HRIS) SaaS", "link": "https://www.find-tender.service.gov.uk/Notice/082968-2025?origin=SearchResults&p=3", "organisation": "Moat Homes Limited", "orgType": "Housing", "sector": "IT & Digital"}, {"title": "Neuroimmunology Blood Tests", "link": "https://www.find-tender.service.gov.uk/Notice/082964-2025?origin=SearchResults&p=3", "organisation": "University Hospitals of North Midlands NHS Trust", "orgType": "NHS / Healthcare", "sector": "Other"}, {"title": "0-19 Health Visiting and School Health", "link": "https://www.find-tender.service.gov.uk/Notice/082963-2025?origin=SearchResults&p=3", "organisation": "Royal Borough of Kingston Upon Thames", "orgType": "Local Government", "sector": "Health & Social Care"}, {"title": "SWL ICB Framework Agreement for the Provision of Primary Care at Scale (PCAS) Services - Reopening", "link": "https://www.find-tender.service.gov.uk/Notice/082962-2025?origin=SearchResults&p=3", "organisation": "NHS SOUTH WEST LONDON INTEGRATED CARE BOARD", "orgType": "NHS / Healthcare", "sector": "Health & Social Care"}, {"title": "Project Beehive - USV (Unmanned Surface Vessel) and GCS (Ground Control System) Procurement", "link": "https://www.find-tender.service.gov.uk/Notice/082960-2025?origin=SearchResults&p=3", "organisation": "Ministry of Defence", "orgType": "Central Government", "sector": "IT & Digital"}, {"title": "Cloud Migration Support", "link": "https://www.find-tender.service.gov.uk/Notice/082958-2025?origin=SearchResults&p=3", "organisation": "Digital Health & Care Wales", "orgType": "NHS / Healthcare", "sector": "IT & Digital"}, {"title": "Audience Segmentation Refresh UID 120", "link": "https://www.find-tender.service.gov.uk/Notice/082957-2025?origin=SearchResults&p=3", "organisation": "Historic England", "orgType": "Other", "sector": "Other"}, {"title": "Air Conditioning - Learning Centre", "link": "https://www.find-tender.service.gov.uk/Notice/082952-2025?origin=SearchResults&p=3", "organisation": "The Shrewsbury and Telford Hospital NHS Trust", "orgType": "NHS / Healthcare", "sector": "Education & Training"}, {"title": "Contract for New Insulated Flat Roof & External Cladding - Maes Glas Community Support Unit", "link": "https://www.find-tender.service.gov.uk/Notice/082950-2025?origin=SearchResults&p=3", "organisation": "City & County of Swansea", "orgType": "Other", "sector": "Construction & Maintenance"}, {"title": "MSDC - Oaklands Campus Fire Door and Compartmentation Works", "link": "https://www.find-tender.service.gov.uk/Notice/082949-2025?origin=SearchResults&p=3", "organisation": "Mid Sussex District Council", "orgType": "Local Government", "sector": "Other"}, {"title": "United Welsh Corporate Insurances Tender", "link": "https://www.find-tender.service.gov.uk/Notice/082948-2025?origin=SearchResults&p=3", "organisation": "United Welsh Housing Association", "orgType": "Housing", "sector": "Other"}, {"title": "EDU24007 Enhanced Early Years Provision", "link": "https://www.find-tender.service.gov.uk/Notice/082947-2025?origin=SearchResults&p=3", "organisation": "Worcestershire County Council", "orgType": "Local Government", "sector": "Other"}, {"title": "High Power Microwave Test Facility, ARGO - Preliminary Market Engagement", "link": "https://www.find-tender.service.gov.uk/Notice/082933-2025?origin=SearchResults&p=3", "organisation": "UK Industrial Fusion Solutions Ltd.", "orgType": "Other", "sector": "Other"}, {"title": "TVCA-PROC-0705 - Visit Tees Valley Website Migration & Development Pre-Tender Market Engagement", "link": "https://www.find-tender.service.gov.uk/Notice/082932-2025?origin=SearchResults&p=3", "organisation": "Tees Valley Combined Authority", "orgType": "Local Government", "sector": "IT & Digital"}, {"title": "Fund Managers for the South East Investment Fund and the East of England Investment Fund", "link": "https://www.find-tender.service.gov.uk/Notice/082931-2025?origin=SearchResults&p=3", "organisation": "British Business Bank", "orgType": "Other", "sector": "Other"}, {"title": "Recycling and Waste Management Contract 2028", "link": "https://www.find-tender.service.gov.uk/Notice/082925-2025?origin=SearchResults&p=3", "organisation": "City of Doncaster Council", "orgType": "Local Government", "sector": "Environment & Sustainability"}, {"title": "Independent Visitors RMBC Residential Provision Regulation 44", "link": "https://www.find-tender.service.gov.uk/Notice/082922-2025?origin=SearchResults&p=4", "organisation": "Rotherham Borough Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Safe Accommodation Services", "link": "https://www.find-tender.service.gov.uk/Notice/082921-2025?origin=SearchResults&p=4", "organisation": "Surrey County Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Provision of an Outpatient Pharmacy at Royal United Hospital, Bath (RUH)", "link": "https://www.find-tender.service.gov.uk/Notice/082920-2025?origin=SearchResults&p=4", "organisation": "Royal United Hospitals Bath NHS Foundation Trust", "orgType": "NHS / Healthcare", "sector": "Health & Social Care"}, {"title": "Legal Library Materials & Associated Services", "link": "https://www.find-tender.service.gov.uk/Notice/082912-2025?origin=SearchResults&p=4", "organisation": "Braintree District Council", "orgType": "Local Government", "sector": "Professional Services"}, {"title": "Community Recycling Centre Skip and Maintenance Partner for Bridgend County Borough Council", "link": "https://www.find-tender.service.gov.uk/Notice/082911-2025?origin=SearchResults&p=4", "organisation": "Bridgend County Borough Council", "orgType": "Local Government", "sector": "Construction & Maintenance"}, {"title": "Cumbria Taxi Services 2026 - 2029", "link": "https://www.find-tender.service.gov.uk/Notice/082909-2025?origin=SearchResults&p=4", "organisation": "Cumbria, Northumberland, Tyne and Wear NHS Foundation Trust", "orgType": "NHS / Healthcare", "sector": "Other"}, {"title": "Project Management Services", "link": "https://www.find-tender.service.gov.uk/Notice/082903-2025?origin=SearchResults&p=4", "organisation": "CHILTERN LEARNING TRUST", "orgType": "Other", "sector": "Other"}, {"title": "Kingswood Park Restoration & Enhancement Project", "link": "https://www.find-tender.service.gov.uk/Notice/082901-2025?origin=SearchResults&p=4", "organisation": "South Gloucestershire Council", "orgType": "Local Government", "sector": "Other"}, {"title": "BSIP Consultancy Support", "link": "https://www.find-tender.service.gov.uk/Notice/082894-2025?origin=SearchResults&p=4", "organisation": "York and North Yorkshire Combined Authority", "orgType": "Local Government", "sector": "Professional Services"}, {"title": "Decarbonisation Project", "link": "https://www.find-tender.service.gov.uk/Notice/082883-2025?origin=SearchResults&p=4", "organisation": "Chippenham Town Council", "orgType": "Local Government", "sector": "Environment & Sustainability"}, {"title": "Grounds Maintenance Contract", "link": "https://www.find-tender.service.gov.uk/Notice/082880-2025?origin=SearchResults&p=4", "organisation": "GROBY PARISH COUNCIL", "orgType": "Local Government", "sector": "Construction & Maintenance"}, {"title": "Contract cleaning of contractor accommodation", "link": "https://www.find-tender.service.gov.uk/Notice/082878-2025?origin=SearchResults&p=4", "organisation": "Council of the Isles of Scilly", "orgType": "Local Government", "sector": "Environment & Sustainability"}, {"title": "Axolotl Facility including Design, Build and Installation Services", "link": "https://www.find-tender.service.gov.uk/Notice/082876-2025?origin=SearchResults&p=4", "organisation": "University Of Edinburgh", "orgType": "Education", "sector": "Construction & Maintenance"}, {"title": "CEFAS25-122 ITT to provide RPA flights in Sizewell region for BEEMS project", "link": "https://www.find-tender.service.gov.uk/Notice/082874-2025?origin=SearchResults&p=4", "organisation": "CENTRE FOR ENVIRONMENT, FISHERIES AND AQUACULTURE SCIENCE", "orgType": "Other", "sector": "Other"}, {"title": "Provision of Dockless Electric Cycle Hire Scheme", "link": "https://www.find-tender.service.gov.uk/Notice/082872-2025?origin=SearchResults&p=4", "organisation": "The Royal Borough of Kingston upon Thames", "orgType": "Local Government", "sector": "Other"}, {"title": "Grounds Maintenance Vehicles", "link": "https://www.find-tender.service.gov.uk/Notice/082862-2025?origin=SearchResults&p=4", "organisation": "St Andrews Parish Council", "orgType": "Local Government", "sector": "Construction & Maintenance"}, {"title": "Internal Audit Services", "link": "https://www.find-tender.service.gov.uk/Notice/082851-2025?origin=SearchResults&p=4", "organisation": "Leeds Beckett University", "orgType": "Education", "sector": "IT & Digital"}, {"title": "Bituminous Material Repair Works 2026", "link": "https://www.find-tender.service.gov.uk/Notice/082849-2025?origin=SearchResults&p=4", "organisation": "East Staffordshire Borough Council", "orgType": "Local Government", "sector": "Construction & Maintenance"}, {"title": "P2025-227 - Digital Supply Chain Hub - Virtual Hub Platform Development and Maintenance", "link": "https://www.find-tender.service.gov.uk/Notice/082844-2025?origin=SearchResults&p=4", "organisation": "Digital Catapult", "orgType": "Other", "sector": "Construction & Maintenance"}, {"title": "Job Grading and Job Evaluation Services", "link": "https://www.find-tender.service.gov.uk/Notice/082843-2025?origin=SearchResults&p=4", "organisation": "The Independent Commission for Reconciliation and Information Recovery", "orgType": "Other", "sector": "Other"}, {"title": "Ecton Brook Affordable Housing Development", "link": "https://www.find-tender.service.gov.uk/Notice/082830-2025?origin=SearchResults&p=5", "organisation": "West Northamptonshire Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Vyrnwy Frankton IEOI PQQ", "link": "https://www.find-tender.service.gov.uk/Notice/082823-2025?origin=SearchResults&p=5", "organisation": "GREEN GENERATION ENERGY NETWORKS CYMRU LIMITED", "orgType": "Utilities", "sector": "Other"}, {"title": "IT Delivery Support", "link": "https://www.find-tender.service.gov.uk/Notice/082821-2025?origin=SearchResults&p=5", "organisation": "HM Revenue & Customs", "orgType": "Other", "sector": "IT & Digital"}, {"title": "Eastern Region Level Crossing Lift & Replace", "link": "https://www.find-tender.service.gov.uk/Notice/082814-2025?origin=SearchResults&p=5", "organisation": "NETWORK RAIL INFRASTRUCTURE LIMITED", "orgType": "Transport", "sector": "Other"}, {"title": "SMRC Wheelchair Maintenance", "link": "https://www.find-tender.service.gov.uk/Notice/082812-2025?origin=SearchResults&p=5", "organisation": "Lancashire Teaching Hospitals NHS Foundation Trust", "orgType": "NHS / Healthcare", "sector": "Construction & Maintenance"}, {"title": "Fixed Access Platforms at Laira Depot", "link": "https://www.find-tender.service.gov.uk/Notice/082800-2025?origin=SearchResults&p=5", "organisation": "FIRST GREATER WESTERN LIMITED", "orgType": "Other", "sector": "Other"}, {"title": "MULTI USE GAMES AREA FOR HARDINGS PARK GILLINGHAM DORSET SP8 4HX", "link": "https://www.find-tender.service.gov.uk/Notice/082793-2025?origin=SearchResults&p=5", "organisation": "Gillingham Town Council", "orgType": "Local Government", "sector": "Other"}, {"title": "NHS Intravenous (IV) Fluids, Topical Solutions, Urological Solutions & Gelatins - 1 June 2026", "link": "https://www.find-tender.service.gov.uk/Notice/082790-2025?origin=SearchResults&p=5", "organisation": "NHS England", "orgType": "NHS / Healthcare", "sector": "Health & Social Care"}, {"title": "Project ASH: (DEODTIS) Technical Drawing Graphics Support", "link": "https://www.find-tender.service.gov.uk/Notice/082787-2025?origin=SearchResults&p=5", "organisation": "Ministry of Defence", "orgType": "Central Government", "sector": "Other"}, {"title": "A  Development Agreement for the development and management of a supported living accommodation and day centre", "link": "https://www.find-tender.service.gov.uk/Notice/082784-2025?origin=SearchResults&p=5", "organisation": "Rhondda Cynon Taf CBC", "orgType": "Other", "sector": "Other"}, {"title": "White Goods & Wider Essentials - Crisis Resilience Fund", "link": "https://www.find-tender.service.gov.uk/Notice/082773-2025?origin=SearchResults&p=5", "organisation": "Cheshire East Borough Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Biomass Research Programme", "link": "https://www.find-tender.service.gov.uk/Notice/082771-2025?origin=SearchResults&p=5", "organisation": "Department for Energy Security & Net Zero", "orgType": "Central Government", "sector": "Professional Services"}, {"title": "Coastal Defence Window (core) sampling at Hunstanton, Norfolk", "link": "https://www.find-tender.service.gov.uk/Notice/082768-2025?origin=SearchResults&p=5", "organisation": "Borough Council of King's Lynn and West Norfolk", "orgType": "Local Government", "sector": "Other"}, {"title": "Provision of Transport Services - Knowsley, Rochdale, St. Helens, Stockport, Tameside, Trafford Council", "link": "https://www.find-tender.service.gov.uk/Notice/082764-2025?origin=SearchResults&p=5", "organisation": "Knowsley Council; Rochdale Borough Council; St Helens Council; Stockport Metropolitan Borough Council; Tameside Metropolitan Borough Council;  and 1 more", "orgType": "Local Government", "sector": "Transport & Vehicles"}, {"title": "South-West Crisis Text Service", "link": "https://www.find-tender.service.gov.uk/Notice/082759-2025?origin=SearchResults&p=5", "organisation": "NHS Devon Integrated Care Board", "orgType": "NHS / Healthcare", "sector": "Other"}, {"title": "715639479 - British Army Training Unit Kenya (BATUK) MEDEVAC and Aviation Support", "link": "https://www.find-tender.service.gov.uk/Notice/082758-2025?origin=SearchResults&p=5", "organisation": "Ministry of Defence", "orgType": "Central Government", "sector": "IT & Digital"}, {"title": "Ennor Farm Groundworks development", "link": "https://www.find-tender.service.gov.uk/Notice/082757-2025?origin=SearchResults&p=5", "organisation": "Council of the Isles of Scilly", "orgType": "Local Government", "sector": "Other"}, {"title": "Specialist Flooring", "link": "https://www.find-tender.service.gov.uk/Notice/082753-2025?origin=SearchResults&p=5", "organisation": "London Borough of Haringey", "orgType": "Local Government", "sector": "Other"}, {"title": "Supply and Maintenance of Multi Function Devices and Photocopiers to Education Authority (EA) Schools", "link": "https://www.find-tender.service.gov.uk/Notice/082752-2025?origin=SearchResults&p=5", "organisation": "Education Authority", "orgType": "Local Government", "sector": "Construction & Maintenance"}, {"title": "Lift Maintenanace Services", "link": "https://www.find-tender.service.gov.uk/Notice/082751-2025?origin=SearchResults&p=5", "organisation": "Falmouth Exeter Plus", "orgType": "Other", "sector": "Other"}, {"title": "Integrated Wellness Support Service", "link": "https://www.find-tender.service.gov.uk/Notice/082749-2025?origin=SearchResults&p=6", "organisation": "Bolton Metropolitan Borough Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Pinvin Parish Council Grass cutting 2026-2029", "link": "https://www.find-tender.service.gov.uk/Notice/082748-2025?origin=SearchResults&p=6", "organisation": "Pinvin Parish Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Property, Financial and Development Services Framework", "link": "https://www.find-tender.service.gov.uk/Notice/082747-2025?origin=SearchResults&p=6", "organisation": "Homes England", "orgType": "Housing", "sector": "Other"}, {"title": "South Area Council Advice Sessions - Pre-Market Engagement", "link": "https://www.find-tender.service.gov.uk/Notice/082744-2025?origin=SearchResults&p=6", "organisation": "Barnsley Metropolitan Borough Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Specialist Family & Carers Service", "link": "https://www.find-tender.service.gov.uk/Notice/082740-2025?origin=SearchResults&p=6", "organisation": "Stockton on Tees Borough Council", "orgType": "Local Government", "sector": "Health & Social Care"}, {"title": "Mill Road Public Art", "link": "https://www.find-tender.service.gov.uk/Notice/082739-2025?origin=SearchResults&p=6", "organisation": "Cambridge City Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Temporary Workers", "link": "https://www.find-tender.service.gov.uk/Notice/082736-2025?origin=SearchResults&p=6", "organisation": "Braintree District Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Ground Maintenance King George V Playing Field", "link": "https://www.find-tender.service.gov.uk/Notice/082735-2025?origin=SearchResults&p=6", "organisation": "Rayleigh Town Council", "orgType": "Local Government", "sector": "Construction & Maintenance"}, {"title": "Supported Accommodation Approved Lists", "link": "https://www.find-tender.service.gov.uk/Notice/082733-2025?origin=SearchResults&p=6", "organisation": "London Borough of Bromley", "orgType": "Local Government", "sector": "Other"}, {"title": "TfGM Connected Vehicle Data", "link": "https://www.find-tender.service.gov.uk/Notice/082728-2025?origin=SearchResults&p=6", "organisation": "Transport for Greater Manchester", "orgType": "Transport", "sector": "IT & Digital"}, {"title": "FLS-2521 The Supply and Delivery of Grounds and Plant Equipment", "link": "https://www.find-tender.service.gov.uk/Notice/082725-2025?origin=SearchResults&p=6", "organisation": "Forestry and Land Scotland", "orgType": "Other", "sector": "Equipment & Supplies"}, {"title": "Repairs, Maintenance, and Voids- Lotted Framework", "link": "https://www.find-tender.service.gov.uk/Notice/082724-2025?origin=SearchResults&p=6", "organisation": "Caledonia Housing Association", "orgType": "Housing", "sector": "Construction & Maintenance"}, {"title": "Provision of Physiotherapy and Employee Counselling", "link": "https://www.find-tender.service.gov.uk/Notice/082723-2025?origin=SearchResults&p=6", "organisation": "Fife Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Monmouth Shire Hall Exhibition Works Project", "link": "https://www.find-tender.service.gov.uk/Notice/082721-2025?origin=SearchResults&p=6", "organisation": "Monmouthshire County Council", "orgType": "Local Government", "sector": "Other"}, {"title": "ER82TVET122025 - An Exploratory Study on the Inclusion of Persons with Disabilities in Technical and Vocational Education and Training (TVET)", "link": "https://www.find-tender.service.gov.uk/Notice/082718-2025?origin=SearchResults&p=6", "organisation": "British Council", "orgType": "Local Government", "sector": "Education & Training"}, {"title": "Grass Cutting", "link": "https://www.find-tender.service.gov.uk/Notice/082714-2025?origin=SearchResults&p=6", "organisation": "Winscombe and Sandford Parish Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Development of animated resilience and planning explainer videos for local government", "link": "https://www.find-tender.service.gov.uk/Notice/082708-2025?origin=SearchResults&p=6", "organisation": "Improvement and Development Agency for Local Government (IDeA)", "orgType": "Central Government", "sector": "Other"}, {"title": "Creative Content Exchange Pre Market Engagement", "link": "https://www.find-tender.service.gov.uk/Notice/082704-2025?origin=SearchResults&p=6", "organisation": "Natural History Museum", "orgType": "Other", "sector": "Other"}, {"title": "CSAS Accredited Traffic Management Officers - Market Engagement", "link": "https://www.find-tender.service.gov.uk/Notice/082702-2025?origin=SearchResults&p=6", "organisation": "Kent County Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Anglia Route Station Litter Clearance", "link": "https://www.find-tender.service.gov.uk/Notice/082700-2025?origin=SearchResults&p=6", "organisation": "NETWORK RAIL INFRASTRUCTURE LIMITED", "orgType": "Transport", "sector": "Other"}, {"title": "Webinar programme support", "link": "https://www.find-tender.service.gov.uk/Notice/082695-2025?origin=SearchResults&p=7", "organisation": "Transport Focus", "orgType": "Transport", "sector": "Other"}, {"title": "Learning Disability Respite Service", "link": "https://www.find-tender.service.gov.uk/Notice/082682-2025?origin=SearchResults&p=7", "organisation": "NHS Norfolk & Waveney Integrated Care Board", "orgType": "NHS / Healthcare", "sector": "Health & Social Care"}, {"title": "Housing Disrepair Claims External Surveyors Framework", "link": "https://www.find-tender.service.gov.uk/Notice/082680-2025?origin=SearchResults&p=7", "organisation": "Hull City Council", "orgType": "Local Government", "sector": "Construction & Maintenance"}, {"title": "AT1375 eLearning Platform LMS and CMS", "link": "https://www.find-tender.service.gov.uk/Notice/082673-2025?origin=SearchResults&p=7", "organisation": "Luton Council", "orgType": "Local Government", "sector": "Education & Training"}, {"title": "Microsoft M365 Licensing", "link": "https://www.find-tender.service.gov.uk/Notice/082672-2025?origin=SearchResults&p=7", "organisation": "Transport Focus", "orgType": "Transport", "sector": "Other"}, {"title": "Eurovision Exhibition Fit-Out", "link": "https://www.find-tender.service.gov.uk/Notice/082665-2025?origin=SearchResults&p=7", "organisation": "Science Museum Group", "orgType": "Other", "sector": "Other"}, {"title": "North East Wales Food Waste Treatment", "link": "https://www.find-tender.service.gov.uk/Notice/082662-2025?origin=SearchResults&p=7", "organisation": "Denbighshire County Council; Flintshire County Council; Conwy County Borough Council", "orgType": "Local Government", "sector": "Environment & Sustainability"}, {"title": "Hard And Soft Skills Training Provider", "link": "https://www.find-tender.service.gov.uk/Notice/082658-2025?origin=SearchResults&p=7", "organisation": "SALIX FINANCE LTD", "orgType": "Other", "sector": "Education & Training"}, {"title": "Housing Support Service", "link": "https://www.find-tender.service.gov.uk/Notice/082657-2025?origin=SearchResults&p=7", "organisation": "Oxford City Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Train Consumable Parts - Standard & Flexitor", "link": "https://www.find-tender.service.gov.uk/Notice/082656-2025?origin=SearchResults&p=7", "organisation": "ScotRail Trains Limited", "orgType": "Transport", "sector": "Education & Training"}, {"title": "Hickman Avenue Fleet and Council Service Facility Works", "link": "https://www.find-tender.service.gov.uk/Notice/082655-2025?origin=SearchResults&p=7", "organisation": "Wolverhampton City Council", "orgType": "Local Government", "sector": "Transport & Vehicles"}, {"title": "Water mains replacement to residential and commercial properties owned and managed by Redditch Borough Council", "link": "https://www.find-tender.service.gov.uk/Notice/082653-2025?origin=SearchResults&p=7", "organisation": "Redditch Borough Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Framework for pre-planting treatment of saplings", "link": "https://www.find-tender.service.gov.uk/Notice/082644-2025?origin=SearchResults&p=7", "organisation": "Forestry Commission", "orgType": "Other", "sector": "Other"}, {"title": "School Breakfast Support Provider Hammersmith & Fulham Pre-Market Engagement", "link": "https://www.find-tender.service.gov.uk/Notice/082642-2025?origin=SearchResults&p=7", "organisation": "London Borough of Hammersmith and Fuham", "orgType": "Local Government", "sector": "Education & Training"}, {"title": "Provision of Comprehensive Legal Representation and Advice  Pilot Scheme for Coaches within the British High-Performance System", "link": "https://www.find-tender.service.gov.uk/Notice/082638-2025?origin=SearchResults&p=7", "organisation": "THE UNITED KINGDOM SPORTS COUNCIL", "orgType": "Local Government", "sector": "IT & Digital"}, {"title": "SE - THMS - Thames Wreck Management", "link": "https://www.find-tender.service.gov.uk/Notice/082636-2025?origin=SearchResults&p=7", "organisation": "ENVIRONMENT AGENCY", "orgType": "Other", "sector": "Other"}, {"title": "Auditor to undertake the Housing Benefit (Subsidy) Assurance Process", "link": "https://www.find-tender.service.gov.uk/Notice/082633-2025?origin=SearchResults&p=7", "organisation": "Borough Council of Kings Lynn and West Norfolk", "orgType": "Local Government", "sector": "IT & Digital"}, {"title": "BLC0306 - Framework for the Provision of Covert Management Systems", "link": "https://www.find-tender.service.gov.uk/Notice/082631-2025?origin=SearchResults&p=7", "organisation": "BLUELIGHT COMMERCIAL LIMITED", "orgType": "Other", "sector": "IT & Digital"}, {"title": "Preliminary Market Engagement for Device Capabilities at USW", "link": "https://www.find-tender.service.gov.uk/Notice/082628-2025?origin=SearchResults&p=7", "organisation": "University of South Wales", "orgType": "Education", "sector": "Other"}, {"title": "Extra Care Housing Schemes in Slough - Care and Support Services", "link": "https://www.find-tender.service.gov.uk/Notice/082623-2025?origin=SearchResults&p=7", "organisation": "Slough Borough Council", "orgType": "Local Government", "sector": "Health & Social Care"}, {"title": "Consultancy Services to develop an Estates Strategy", "link": "https://www.find-tender.service.gov.uk/Notice/082619-2025?origin=SearchResults&p=8", "organisation": "GLOUCESTERSHIRE HOSPITALS SUBSIDIARY COMPANY LIMITED", "orgType": "NHS / Healthcare", "sector": "Professional Services"}, {"title": "Hire of Plant, Machinery & Equipment Framework 2026", "link": "https://www.find-tender.service.gov.uk/Notice/082612-2025?origin=SearchResults&p=8", "organisation": "Carmarthenshire County Council", "orgType": "Local Government", "sector": "Equipment & Supplies"}, {"title": "Provision of Economic & Climate Scenario Data, and ALM Software", "link": "https://www.find-tender.service.gov.uk/Notice/082610-2025?origin=SearchResults&p=8", "organisation": "Government Actuary's Department", "orgType": "Central Government", "sector": "IT & Digital"}, {"title": "Provision of a Schools Management Information System", "link": "https://www.find-tender.service.gov.uk/Notice/082606-2025?origin=SearchResults&p=8", "organisation": "Caerphilly County Borough Council", "orgType": "Local Government", "sector": "IT & Digital"}, {"title": "HMP GOS Tender (PROC.78.0074)", "link": "https://www.find-tender.service.gov.uk/Notice/082586-2025?origin=SearchResults&p=8", "organisation": "Birmingham Community Healthcare NHS Foundation Trust", "orgType": "NHS / Healthcare", "sector": "Other"}, {"title": "Window and Carpet Cleaning Services", "link": "https://www.find-tender.service.gov.uk/Notice/082583-2025?origin=SearchResults&p=8", "organisation": "Cambridge City Council", "orgType": "Local Government", "sector": "Environment & Sustainability"}, {"title": "Provision of IVF Media consumables", "link": "https://www.find-tender.service.gov.uk/Notice/082579-2025?origin=SearchResults&p=8", "organisation": "Sheffield Teaching Hospitals NHS Foundation Trust", "orgType": "NHS / Healthcare", "sector": "Other"}, {"title": "South Midlands Connect to Work Programme (West Northants area)", "link": "https://www.find-tender.service.gov.uk/Notice/082577-2025?origin=SearchResults&p=8", "organisation": "West Northamptonshire Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Personal Safety Device Framework", "link": "https://www.find-tender.service.gov.uk/Notice/082572-2025?origin=SearchResults&p=8", "organisation": "Suffolk County Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Supply of UPVC/Window Trims", "link": "https://www.find-tender.service.gov.uk/Notice/082571-2025?origin=SearchResults&p=8", "organisation": "Chesterfield Borough Council", "orgType": "Local Government", "sector": "Other"}, {"title": "PRN25093 Redevelopment of Choice Housing Ireland Headquarters at May Street, Belfast", "link": "https://www.find-tender.service.gov.uk/Notice/082568-2025?origin=SearchResults&p=8", "organisation": "Choice Housing Ireland Ltd", "orgType": "Housing", "sector": "Other"}, {"title": "Priestley College Gym Equipment", "link": "https://www.find-tender.service.gov.uk/Notice/082567-2025?origin=SearchResults&p=8", "organisation": "The Challenge Academy Trust", "orgType": "Education", "sector": "Equipment & Supplies"}, {"title": "UOW968  Building Management System Service, Maintenance & Upgrades", "link": "https://www.find-tender.service.gov.uk/Notice/082566-2025?origin=SearchResults&p=8", "organisation": "University of Worcester", "orgType": "Education", "sector": "Construction & Maintenance"}, {"title": "Invitation to Tender for the Supply and Installation of Bus Shelters in Angus", "link": "https://www.find-tender.service.gov.uk/Notice/082565-2025?origin=SearchResults&p=8", "organisation": "Angus Council", "orgType": "Local Government", "sector": "Construction & Maintenance"}, {"title": "Leisure Centre Retail", "link": "https://www.find-tender.service.gov.uk/Notice/082564-2025?origin=SearchResults&p=8", "organisation": "East Riding of Yorkshire Council", "orgType": "Local Government", "sector": "Other"}, {"title": "HMP GOS Tender (PROC.78.0074) - The Provision of Ophthalmology Services for HMP (His Majesty's Prison) Birmingham", "link": "https://www.find-tender.service.gov.uk/Notice/082560-2025?origin=SearchResults&p=8", "organisation": "Birmingham Community Healthcare NHS Foundation Trust", "orgType": "NHS / Healthcare", "sector": "Other"}, {"title": "Consultancy - Degree Award Algorithm", "link": "https://www.find-tender.service.gov.uk/Notice/082558-2025?origin=SearchResults&p=8", "organisation": "LEEDS TRINITY UNIVERSITY", "orgType": "Education", "sector": "Professional Services"}, {"title": "Independent Travel Training", "link": "https://www.find-tender.service.gov.uk/Notice/082549-2025?origin=SearchResults&p=8", "organisation": "Suffolk County Council", "orgType": "Local Government", "sector": "Transport & Vehicles"}, {"title": "Employment Law Support Services", "link": "https://www.find-tender.service.gov.uk/Notice/082543-2025?origin=SearchResults&p=8", "organisation": "Strathclyde Partnership for Transport", "orgType": "Transport", "sector": "Other"}, {"title": "Preliminary Market Engagement - Unregistered Alternative Provision Framework", "link": "https://www.find-tender.service.gov.uk/Notice/082542-2025?origin=SearchResults&p=8", "organisation": "North East Lincolnshire Borough Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Precision Control System for JEOL Transmission Electron Microscopes", "link": "https://www.find-tender.service.gov.uk/Notice/082541-2025?origin=SearchResults&p=9", "organisation": "UNIVERSITY OF WARWICK", "orgType": "Education", "sector": "IT & Digital"}, {"title": "Connect to Work Sheffield: Individual Placement and Support (IPS) supported employment for disadvantaged groups", "link": "https://www.find-tender.service.gov.uk/Notice/082535-2025?origin=SearchResults&p=9", "organisation": "Sheffield City Council", "orgType": "Local Government", "sector": "Other"}, {"title": "T2692 Provision of Fairground Rides and Entertainment Packages for Council Evenits", "link": "https://www.find-tender.service.gov.uk/Notice/082533-2025?origin=SearchResults&p=9", "organisation": "Belfast City Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Planning_Landscape character recreational pressure assessment", "link": "https://www.find-tender.service.gov.uk/Notice/082531-2025?origin=SearchResults&p=9", "organisation": "Council of the Isles of Scilly", "orgType": "Local Government", "sector": "Other"}, {"title": "Refurbishment / Enhancement of the Play Area at Victoria Park", "link": "https://www.find-tender.service.gov.uk/Notice/082527-2025?origin=SearchResults&p=9", "organisation": "Malvern Town Council", "orgType": "Local Government", "sector": "Other"}, {"title": "The Supply of Timber", "link": "https://www.find-tender.service.gov.uk/Notice/082522-2025?origin=SearchResults&p=9", "organisation": "Chesterfield Borough Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Young People's Housing Support linked to Short Term Accommodation with Emergency Provision", "link": "https://www.find-tender.service.gov.uk/Notice/082521-2025?origin=SearchResults&p=9", "organisation": "Cumberland Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Replacement of AHU, Chiller and PV panel", "link": "https://www.find-tender.service.gov.uk/Notice/082517-2025?origin=SearchResults&p=9", "organisation": "Bedfordshire Hospitals NHS Foundation Trust", "orgType": "NHS / Healthcare", "sector": "Other"}, {"title": "Holland Park Winter Events", "link": "https://www.find-tender.service.gov.uk/Notice/082516-2025?origin=SearchResults&p=9", "organisation": "Royal Borough of Kensington and Chelsea", "orgType": "Local Government", "sector": "Other"}, {"title": "Oriam Grass Pitch Maintenance Services", "link": "https://www.find-tender.service.gov.uk/Notice/082513-2025?origin=SearchResults&p=9", "organisation": "Heriot-Watt University", "orgType": "Education", "sector": "Construction & Maintenance"}, {"title": "Appropriate Adult Service", "link": "https://www.find-tender.service.gov.uk/Notice/082510-2025?origin=SearchResults&p=9", "organisation": "The Police and Crime Commissioner for Derbyshire", "orgType": "Emergency Services", "sector": "Other"}, {"title": "Market Engagement  Questionnaire - ERP, &  System Integrator", "link": "https://www.find-tender.service.gov.uk/Notice/082508-2025?origin=SearchResults&p=9", "organisation": "The Crown Estate", "orgType": "Central Government", "sector": "IT & Digital"}, {"title": "Tender for Play Area Works within the Borough of Ards and North Down", "link": "https://www.find-tender.service.gov.uk/Notice/082495-2025?origin=SearchResults&p=9", "organisation": "Ards and North Down Borough Council", "orgType": "Local Government", "sector": "Other"}, {"title": "St Helens Adults and Children's advocacy service", "link": "https://www.find-tender.service.gov.uk/Notice/082492-2025?origin=SearchResults&p=9", "organisation": "St Helens Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Out of Hours Contact Centre Service", "link": "https://www.find-tender.service.gov.uk/Notice/082491-2025?origin=SearchResults&p=9", "organisation": "THE GUINNESS PARTNERSHIP LIMITED", "orgType": "Other", "sector": "Other"}, {"title": "Renewing the CofGâr Website", "link": "https://www.find-tender.service.gov.uk/Notice/082489-2025?origin=SearchResults&p=9", "organisation": "Carmarthenshire County Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Evaluation of South Tyneside Pledge", "link": "https://www.find-tender.service.gov.uk/Notice/082486-2025?origin=SearchResults&p=9", "organisation": "South Tyneside Borough Council", "orgType": "Local Government", "sector": "Other"}, {"title": "North Northamptonshire Healthy Lifestyle Service - Market Engagement", "link": "https://www.find-tender.service.gov.uk/Notice/082479-2025?origin=SearchResults&p=9", "organisation": "North Northamptonshire Council", "orgType": "Local Government", "sector": "Health & Social Care"}, {"title": "Technical Consultancy Services", "link": "https://www.find-tender.service.gov.uk/Notice/082476-2025?origin=SearchResults&p=9", "organisation": "NATIONAL ENERGY SYSTEM OPERATOR LIMITED", "orgType": "Utilities", "sector": "Professional Services"}, {"title": "Production of a Conservation Management Plan for Cold Knap Park, Barry", "link": "https://www.find-tender.service.gov.uk/Notice/082473-2025?origin=SearchResults&p=9", "organisation": "Vale of Glamorgan Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Production of a Conservation Management Plan for Italian Gardens, Penarth", "link": "https://www.find-tender.service.gov.uk/Notice/082472-2025?origin=SearchResults&p=10", "organisation": "Vale of Glamorgan Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Production of a Conservation Management Plan for Windsor Gardens, Penarth", "link": "https://www.find-tender.service.gov.uk/Notice/082471-2025?origin=SearchResults&p=10", "organisation": "Vale of Glamorgan Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Production of a Conservation Management Plan for Alexandra Park, Penarth", "link": "https://www.find-tender.service.gov.uk/Notice/082470-2025?origin=SearchResults&p=10", "organisation": "Vale of Glamorgan Council", "orgType": "Local Government", "sector": "Other"}, {"title": "Production of a Conservation Management Plan for Romilly Park, Barry", "link": "https://www.find-tender.service.gov.uk/Notice/082469-2025?origin=SearchResults&p=10", "organisation": "Vale of Glamorgan Council", "orgType": "Local Government", "sector": "Other"}, {"title": "P-0521 - External Cyclical Maintenance Programme", "link": "https://www.find-tender.service.gov.uk/Notice/082463-2025?origin=SearchResults&p=10", "organisation": "Northern Ireland Housing Executive", "orgType": "Housing", "sector": "Construction & Maintenance"}, {"title": "Cleaning Services", "link": "https://www.find-tender.service.gov.uk/Notice/082456-2025?origin=SearchResults&p=10", "organisation": "THURSTABLE SCHOOL", "orgType": "Education", "sector": "Environment & Sustainability"}];
+
+    const orgTypeColors = {
+      'NHS / Healthcare': { bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-700', pill: 'bg-blue-100 text-blue-800' },
+      'Local Government': { bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-700', pill: 'bg-amber-100 text-amber-800' },
+      'Central Government': { bg: 'bg-purple-50', border: 'border-purple-200', text: 'text-purple-700', pill: 'bg-purple-100 text-purple-800' },
+      'Education': { bg: 'bg-emerald-50', border: 'border-emerald-200', text: 'text-emerald-700', pill: 'bg-emerald-100 text-emerald-800' },
+      'Housing': { bg: 'bg-rose-50', border: 'border-rose-200', text: 'text-rose-700', pill: 'bg-rose-100 text-rose-800' },
+      'Utilities': { bg: 'bg-cyan-50', border: 'border-cyan-200', text: 'text-cyan-700', pill: 'bg-cyan-100 text-cyan-800' },
+      'Transport': { bg: 'bg-indigo-50', border: 'border-indigo-200', text: 'text-indigo-700', pill: 'bg-indigo-100 text-indigo-800' },
+      'Emergency Services': { bg: 'bg-red-50', border: 'border-red-200', text: 'text-red-700', pill: 'bg-red-100 text-red-800' },
+      'Other': { bg: 'bg-slate-50', border: 'border-slate-200', text: 'text-slate-700', pill: 'bg-slate-100 text-slate-800' }
+    };
+
+    const sectorColors = {
+      'Health & Social Care': 'bg-blue-600',
+      'Construction & Maintenance': 'bg-orange-500',
+      'IT & Digital': 'bg-violet-600',
+      'Environment & Sustainability': 'bg-green-600',
+      'Professional Services': 'bg-pink-500',
+      'Education & Training': 'bg-teal-500',
+      'Equipment & Supplies': 'bg-yellow-500',
+      'Transport & Vehicles': 'bg-indigo-500',
+      'Security': 'bg-red-600',
+      'Catering & Food': 'bg-amber-600',
+      'Other': 'bg-slate-400'
+    };
+
+    // Icons as SVG components
+    const FilterIcon = () => (
+      <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+      </svg>
+    );
+    
+    const ExternalLinkIcon = () => (
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+      </svg>
+    );
+    
+    const BuildingIcon = () => (
+      <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+      </svg>
+    );
+    
+    const BriefcaseIcon = () => (
+      <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+      </svg>
+    );
+    
+    const ChevronDownIcon = () => (
+      <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+      </svg>
+    );
+    
+    const ChevronUpIcon = () => (
+      <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+      </svg>
+    );
+    
+    const XIcon = () => (
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    );
+
+    function TenderFilter() {
+      const [selectedOrgTypes, setSelectedOrgTypes] = useState(new Set());
+      const [selectedSectors, setSelectedSectors] = useState(new Set());
+      const [searchTerm, setSearchTerm] = useState('');
+      const [orgTypesExpanded, setOrgTypesExpanded] = useState(true);
+      const [sectorsExpanded, setSectorsExpanded] = useState(true);
+
+      const orgTypes = useMemo(() => {
+        const counts = {};
+        tenderData.forEach(t => {
+          counts[t.orgType] = (counts[t.orgType] || 0) + 1;
+        });
+        return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      }, []);
+
+      const sectors = useMemo(() => {
+        const counts = {};
+        tenderData.forEach(t => {
+          counts[t.sector] = (counts[t.sector] || 0) + 1;
+        });
+        return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      }, []);
+
+      const filteredTenders = useMemo(() => {
+        return tenderData.filter(tender => {
+          const matchesOrgType = selectedOrgTypes.size === 0 || selectedOrgTypes.has(tender.orgType);
+          const matchesSector = selectedSectors.size === 0 || selectedSectors.has(tender.sector);
+          const matchesSearch = searchTerm === '' || 
+            tender.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            tender.organisation.toLowerCase().includes(searchTerm.toLowerCase());
+          return matchesOrgType && matchesSector && matchesSearch;
+        });
+      }, [selectedOrgTypes, selectedSectors, searchTerm]);
+
+      const toggleOrgType = (orgType) => {
+        const newSet = new Set(selectedOrgTypes);
+        if (newSet.has(orgType)) {
+          newSet.delete(orgType);
+        } else {
+          newSet.add(orgType);
+        }
+        setSelectedOrgTypes(newSet);
+      };
+
+      const toggleSector = (sector) => {
+        const newSet = new Set(selectedSectors);
+        if (newSet.has(sector)) {
+          newSet.delete(sector);
+        } else {
+          newSet.add(sector);
+        }
+        setSelectedSectors(newSet);
+      };
+
+      const clearAllFilters = () => {
+        setSelectedOrgTypes(new Set());
+        setSelectedSectors(new Set());
+        setSearchTerm('');
+      };
+
+      const hasActiveFilters = selectedOrgTypes.size > 0 || selectedSectors.size > 0 || searchTerm !== '';
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 py-8">
+          {/* Header */}
+          <div className="mb-8">
+            <div className="flex items-center gap-3 mb-2">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-800 to-slate-600 flex items-center justify-center shadow-lg">
+                <FilterIcon />
+              </div>
+              <h1 className="text-3xl font-bold text-slate-800">Find a Tender</h1>
+            </div>
+            <p className="text-slate-500 ml-13">Filter and explore {tenderData.length} UK government procurement opportunities</p>
+          </div>
+
+          <div className="flex flex-col lg:flex-row gap-6">
+            {/* Sidebar Filters */}
+            <div className="w-full lg:w-80 flex-shrink-0">
+              <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden sticky top-4">
+                {/* Search */}
+                <div className="p-4 border-b border-slate-100">
+                  <input
+                    type="text"
+                    placeholder="Search tenders..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-300 focus:border-transparent transition-all"
+                  />
+                </div>
+
+                {/* Organisation Type Filter */}
+                <div className="border-b border-slate-100">
+                  <button
+                    onClick={() => setOrgTypesExpanded(!orgTypesExpanded)}
+                    className="w-full px-4 py-3 flex items-center justify-between hover:bg-slate-50 transition-colors"
+                  >
+                    <div className="flex items-center gap-2">
+                      <BuildingIcon />
+                      <span className="font-semibold text-slate-700 text-sm">Organisation Type</span>
+                      {selectedOrgTypes.size > 0 && (
+                        <span className="px-2 py-0.5 bg-slate-800 text-white text-xs rounded-full font-medium">
+                          {selectedOrgTypes.size}
+                        </span>
+                      )}
+                    </div>
+                    {orgTypesExpanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
+                  </button>
+                  {orgTypesExpanded && (
+                    <div className="px-4 pb-4 space-y-1">
+                      {orgTypes.map(([type, count]) => (
+                        <label
+                          key={type}
+                          className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer transition-all ${
+                            selectedOrgTypes.has(type) 
+                              ? `${orgTypeColors[type].bg} ${orgTypeColors[type].border} border` 
+                              : 'hover:bg-slate-50'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={selectedOrgTypes.has(type)}
+                            onChange={() => toggleOrgType(type)}
+                            className="w-4 h-4 rounded border-slate-300 text-slate-800 focus:ring-slate-500"
+                          />
+                          <span className={`flex-1 text-sm ${selectedOrgTypes.has(type) ? orgTypeColors[type].text + ' font-medium' : 'text-slate-600'}`}>
+                            {type}
+                          </span>
+                          <span className="text-xs text-slate-400 mono">{count}</span>
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Sector Filter */}
+                <div>
+                  <button
+                    onClick={() => setSectorsExpanded(!sectorsExpanded)}
+                    className="w-full px-4 py-3 flex items-center justify-between hover:bg-slate-50 transition-colors"
+                  >
+                    <div className="flex items-center gap-2">
+                      <BriefcaseIcon />
+                      <span className="font-semibold text-slate-700 text-sm">Sector</span>
+                      {selectedSectors.size > 0 && (
+                        <span className="px-2 py-0.5 bg-slate-800 text-white text-xs rounded-full font-medium">
+                          {selectedSectors.size}
+                        </span>
+                      )}
+                    </div>
+                    {sectorsExpanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
+                  </button>
+                  {sectorsExpanded && (
+                    <div className="px-4 pb-4 space-y-1">
+                      {sectors.map(([sector, count]) => (
+                        <label
+                          key={sector}
+                          className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer transition-all ${
+                            selectedSectors.has(sector) ? 'bg-slate-100' : 'hover:bg-slate-50'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={selectedSectors.has(sector)}
+                            onChange={() => toggleSector(sector)}
+                            className="w-4 h-4 rounded border-slate-300 text-slate-800 focus:ring-slate-500"
+                          />
+                          <div className={`w-2.5 h-2.5 rounded-full ${sectorColors[sector]}`} />
+                          <span className={`flex-1 text-sm ${selectedSectors.has(sector) ? 'text-slate-800 font-medium' : 'text-slate-600'}`}>
+                            {sector}
+                          </span>
+                          <span className="text-xs text-slate-400 mono">{count}</span>
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Clear Filters */}
+                {hasActiveFilters && (
+                  <div className="p-4 border-t border-slate-100">
+                    <button
+                      onClick={clearAllFilters}
+                      className="w-full px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition-colors flex items-center justify-center gap-2"
+                    >
+                      <XIcon />
+                      Clear all filters
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Results */}
+            <div className="flex-1">
+              <div className="flex items-center justify-between mb-4">
+                <p className="text-slate-600">
+                  Showing <span className="font-semibold text-slate-800 mono">{filteredTenders.length}</span> of {tenderData.length} tenders
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                {filteredTenders.map((tender, idx) => {
+                  const colors = orgTypeColors[tender.orgType];
+                  return (
+                    <div
+                      key={idx}
+                      className={`bg-white rounded-xl border ${colors.border} p-4 hover:shadow-md transition-all group`}
+                    >
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-2 flex-wrap">
+                            <span className={`px-2.5 py-1 rounded-lg text-xs font-medium ${colors.pill}`}>
+                              {tender.orgType}
+                            </span>
+                            <span className={`px-2.5 py-1 rounded-lg text-xs font-medium text-white ${sectorColors[tender.sector]}`}>
+                              {tender.sector}
+                            </span>
+                          </div>
+                          <h3 className="font-semibold text-slate-800 mb-1 leading-snug">
+                            {tender.title}
+                          </h3>
+                          <p className="text-sm text-slate-500 truncate">
+                            {tender.organisation}
+                          </p>
+                        </div>
+                        <a
+                          href={tender.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-shrink-0 p-2 rounded-lg bg-slate-100 hover:bg-slate-800 hover:text-white text-slate-600 transition-colors"
+                        >
+                          <ExternalLinkIcon />
+                        </a>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {filteredTenders.length === 0 && (
+                <div className="text-center py-16 bg-white rounded-2xl border border-slate-200">
+                  <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-slate-100 flex items-center justify-center">
+                    <svg className="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                    </svg>
+                  </div>
+                  <h3 className="text-lg font-semibold text-slate-700 mb-1">No tenders found</h3>
+                  <p className="text-slate-500">Try adjusting your filters or search term</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.render(<TenderFilter />, document.getElementById('app'));
+  </script>
+</body>
+</html>
